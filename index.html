@@ -29,7 +29,7 @@
   /* ========================== */
 
   // O painel é buscado direto do servidor (sem a tela de contas do Google, que falha em celular com mais de uma conta).
-  // Guarda uma cópia para abrir rápido; se a busca demorar mais de 4 segundos, abre a cópia.
+  // Guarda uma cópia do painel para abrir na hora nas próximas vezes.
   (function () {
     var base = location.pathname.replace(/[^\/]*$/, ''), mostrado = false, cache = null;
     try { cache = localStorage.getItem('placar_html'); } catch (e) {}
@@ -45,15 +45,16 @@
       if (cache) return mostra(cache);
       document.getElementById('spt').innerHTML = 'Não foi possível carregar o Placar. Confira a internet e tente de novo.<br><br><button onclick="location.reload()">Tentar de novo</button>';
     }
-    var t = setTimeout(function () { if (cache) mostra(cache); }, 4000);
+    // Com cópia guardada, abre na hora e baixa a versão nova por trás (vale na próxima abertura).
+    if (cache) mostra(cache);
     fetch(PAINEL_URL + '?fonte=1', {redirect: 'follow'})
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(function (h) {
         if (!/<html/i.test(h) || !/chama0/.test(h)) throw new Error('resposta inesperada');
         try { localStorage.setItem('placar_html', h); } catch (e) {}
-        clearTimeout(t); mostra(h);
+        mostra(h);
       })
-      .catch(function () { clearTimeout(t); falha(); });
+      .catch(falha);
   })();
 </script>
 </body>
