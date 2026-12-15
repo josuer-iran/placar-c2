@@ -38,7 +38,10 @@
     function mostra(html) {
       if (mostrado) return; mostrado = true;
       html = html.replace(/<base[^>]*>/i, '').replace(/<head>/i, '<head>' + cab);
-      document.open(); document.write(html); document.close();
+      // Chamado durante a leitura da página (abertura com cópia guardada), o document.open() é ignorado pelo navegador
+      // e o app era escrito EMBAIXO da tela "Carregando o Placar…", deslocado e "subindo". Por isso espera a leitura acabar.
+      var escreve = function () { document.open(); document.write(html); document.close(); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', escreve); else escreve();
     }
     function falha() {
       if (mostrado) return;
